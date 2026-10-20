@@ -59,15 +59,16 @@ jobs:
         fetch-depth: 0
         submodules: 'recursive'
 
-    - name: Setup .NET Core 5.0 # For Reloaded Publisher
-      uses: actions/setup-dotnet@v1.8.2
+    - name: Setup .NET Core
+      uses: actions/setup-dotnet@v2
       with:
-        dotnet-version: 5.0.x
-
-    - name: Setup .NET Core 9.0 # For mods
-      uses: actions/setup-dotnet@v1.8.2
-      with:
-        dotnet-version: 9.0.x
+        # 5.0 for Reloaded publisher
+        # 9.0 for mods
+        # 10.0 to get C# 14
+        dotnet-version: |
+          5.0.x
+          9.0.x
+          10.0.x
 
     - name: Build Interfaces
       run: |
