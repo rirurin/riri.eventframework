@@ -12,3 +12,5 @@ UBustupDraw_SetObjectPointers:
   transforms: "GetIndirectAddressShort"
 UAtlEvtSubsystem_DoesLevelStreamingLevelExist:
   signatures: ["48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC 40 4C 89 C7", "48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC 40 49 8B F8 48 85 D2"]
+GetUGlobalWork:
+  signatures: "48 89 5C 24 ?? 57 48 83 EC 20 48 8B 0D ?? ?? ?? ?? 33 DB"

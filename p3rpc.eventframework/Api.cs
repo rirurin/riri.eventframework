@@ -1,14 +1,22 @@
-﻿using p3rpc.commonmodutils;
-using riri.eventframework.Interfaces;
-using riri.eventframework;
+﻿using riri.eventframework.Interfaces;
+using riri.modutils.StateManagement;
 
 namespace p3rpc.eventframework;
 
 // ReSharper disable once ClassNeverInstantiated.Global
-public class Api(EventContext context, Dictionary<string, ModuleBase<EventContext>> modules)
-    : ModuleBase<EventContext>(context, modules), IEventFramework
+public class Api : ModuleBase<EventContext>, IEventFramework
 {
-    public override void Register() {}
+    public override void Load()
+    {
+        base.Load();
+        Context.ModLoader!.AddOrReplaceController<IEventFramework>(Context.Mod!, this);
+    }
 
-    public void AddFolder(string path) => GetModule<PreDataService>().RegisterFolder(path);
+    public override void Unload()
+    {
+        base.Unload();
+        Context.ModLoader!.RemoveController<IEventFramework>();
+    }
+
+    public void AddFolder(string path) => Context.PreDataService.RegisterFolder(path);
 }

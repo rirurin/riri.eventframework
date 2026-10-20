@@ -1,13 +1,11 @@
 ﻿using System.Runtime.InteropServices;
-using p3rpc.commonmodutils;
-using p3rpc.eventframework.Configuration;
 using Reloaded.Hooks.Definitions;
 using Reloaded.Memory.Extensions;
 using riri.eventframework;
+using riri.modutils.StateManagement;
 using riri.yamlscans.ReloadedII;
-using RyoTune.Persona3Reload.Types;
 using RyoTune.Reloaded;
-using UBustupDraw = p3rpc.nativetypes.Interfaces.UBustupDraw;
+using UE.Toolkit.P3RTypes;
 using UClass = UE.Toolkit.Core.Types.Unreal.UE4_27_2.UClass;
 
 namespace p3rpc.eventframework.Hooks;
@@ -25,22 +23,22 @@ internal struct FBustupDrawParam
 // ReSharper disable once ClassNeverInstantiated.Global
 internal class SkipAll : ModuleBase<EventContext>
 {
-    private unsafe delegate void UBustupDraw_SetObjectPointers(UBustupDraw* This);
+    private unsafe delegate void UBustupDraw_SetObjectPointers(UBustupDraw_Repr* self);
     private SHFunction2<UBustupDraw_SetObjectPointers> _UBustupDraw_SetObjectPointers;
     
-    public unsafe delegate void AAtlEvtEventManager_Tick(AAtlEvtEventManager* This, float Delta);
+    public unsafe delegate void AAtlEvtEventManager_Tick(AAtlEvtEventManager_Repr* self, float delta);
     private IHook<AAtlEvtEventManager_Tick>? _evtEventManagerTick;
     private static int Tick_Offset;
 
-    private unsafe void AAtlEvtEventManager_TickImpl(AAtlEvtEventManager* This, float Delta)
+    private unsafe void AAtlEvtEventManager_TickImpl(AAtlEvtEventManager_Repr* self, float delta)
     {
-        _evtEventManagerTick!.OriginalFunction(This, Delta);
+        _evtEventManagerTick!.OriginalFunction(self, delta);
         // Hide bustup if it's still on screen after PauseControllerActor is null
-        if (This->PauseControllerActor == null)
+        if (self->PauseControllerActor == null)
         {
             // Hide bustup
-            var GWork = _common!.GetUGlobalWorkEx();
-            var BustupDraw = GWork.GetBustupController()->pModel->pBustupDraw;
+            var GWork = _common!.UGlobalWork();
+            var BustupDraw = GWork.GetBustupController().Repr->pModel->pBustupDraw;
             var pState = (int*)((nint)BustupDraw + 0x30);
             if (*pState != 4)
             {
@@ -52,32 +50,33 @@ internal class SkipAll : ModuleBase<EventContext>
                 *pState = 4;   
             }
         }
-        if (This->EventRank == EEventManagerEventRank.EventRankA) return;
+        if (self->EventRank == EEventManagerEventRank.EventRankA) return;
         // Make event skippable
-        *(byte*)((nint)This + 0x2a8) = ((Config)_context._config).CanSkipAnyEvent.ToByte();
-    }
-    
-    public unsafe SkipAll(EventContext context, Dictionary<string, ModuleBase<EventContext>> modules) : base(context, modules)
-    {
-        _UBustupDraw_SetObjectPointers = new();
-        Project.Inis.UsingSetting<int>(Constants.UnrealIniId, "Tick", nameof(AActor),
-            x => Tick_Offset = x);
-        // UBlueprintGeneratedClass
-        _context._toolkitObjects.OnObjectLoadedByName<UClass>("BP_AtlEvtEventManager_C", x =>
-        {
-            var DefaultObject = x.Self->class_default_obj;
-            if (DefaultObject != null)
-            {
-                _evtEventManagerTick ??= _context._hooks.CreateHook<AAtlEvtEventManager_Tick>(
-                    AAtlEvtEventManager_TickImpl, *(nint*)(*(nint*)DefaultObject + Tick_Offset)).Activate();
-            }
-        });
+        *(byte*)((nint)self + 0x2a8) = Context.Config.CanSkipAnyEvent.ToByte();
     }
 
     private Common? _common;
 
-    public override void Register()
+    public override unsafe void Load()
     {
-        _common = GetModule<Common>();
+        base.Load();
+        _UBustupDraw_SetObjectPointers = new();
+        Project.Inis.UsingSetting<int>(Constants.UnrealIniId, "Tick", nameof(AActor),
+            x => Tick_Offset = x);
+        // UBlueprintGeneratedClass
+        Context.UnrealObjects.OnObjectLoadedByName<UClass>("BP_AtlEvtEventManager_C", x =>
+        {
+            var defaultObject = x.Self->class_default_obj;
+            if (defaultObject != null)
+            {
+                _evtEventManagerTick ??= Context.Hooks.CreateHook<AAtlEvtEventManager_Tick>(
+                    AAtlEvtEventManager_TickImpl, *(nint*)(*(nint*)defaultObject + Tick_Offset)).Activate();
+            }
+        });
+    }
+
+    public override void PostLoad()
+    {
+        _common = MustGetModule<Common>();
     }
 }

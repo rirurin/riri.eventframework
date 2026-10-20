@@ -1,4 +1,4 @@
-﻿using RyoTune.Persona3Reload.Types;
+﻿using UE.Toolkit.P3RTypes;
 
 namespace p3rpc.eventframework;
 
@@ -28,5 +28,14 @@ public static class LocalTypeExtensions
         uVar1 = (uVar1 - uVar3) - uVar4 ^ uVar4 >> 3;
         uVar3 = (uVar3 - uVar1) - uVar4 ^ uVar1 << 10;
         return (uVar4 - uVar3) - uVar1 ^ uVar3 >> 0xf;
+    }
+}
+
+public static class UGlobalWorkExtensions
+{
+    extension(UGlobalWork self)
+    {
+        public unsafe UBustupController GetBustupController()
+            => new(self.Inner.GetFactory().CreateUObject(*(nint*)(self.Inner.Ptr + 0x300d0)));
     }
 }
