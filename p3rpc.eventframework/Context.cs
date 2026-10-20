@@ -14,6 +14,7 @@ public class EventContext : EventContextBase
     {
         PreDataService = new(ModLoader!);
         PreDataService.Game = new GameMethods();
+        Log.LogLevel = Config.LogLevel;
     }
 
     public PreDataService PreDataService { get; }

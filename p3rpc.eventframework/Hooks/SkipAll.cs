@@ -1,5 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using Reloaded.Hooks.Definitions;
+using Reloaded.Hooks.Definitions.Enums;
+using Reloaded.Hooks.Definitions.X64;
 using Reloaded.Memory.Extensions;
 using riri.eventframework;
 using riri.modutils.StateManagement;
@@ -29,6 +31,16 @@ internal class SkipAll : ModuleBase<EventContext>
     public unsafe delegate void AAtlEvtEventManager_Tick(AAtlEvtEventManager_Repr* self, float delta);
     private IHook<AAtlEvtEventManager_Tick>? _evtEventManagerTick;
     private static int Tick_Offset;
+
+    [Function(FunctionAttribute.Register.rbx, FunctionAttribute.Register.rax, false)]
+    private unsafe delegate byte AAtlEvtEventManager_PauseActor_SetRankAResume(AAtlEvtEventManager_PauseActor_Repr* self);
+
+    private unsafe byte AAtlEvtEventManager_PauseActor_SetRankAResumeImpl(
+        AAtlEvtEventManager_PauseActor_Repr* self)
+        // Ignores bIsEventSkippable, only resume sequencer if Event Rank is A
+        => (self->OwnerManagerActor->EventRank == EEventManagerEventRank.EventRankA).ToByte();
+
+    private SHAssemblyFunction<AAtlEvtEventManager_PauseActor_SetRankAResume> _ResumeRankA;
 
     private unsafe void AAtlEvtEventManager_TickImpl(AAtlEvtEventManager_Repr* self, float delta)
     {
@@ -73,6 +85,8 @@ internal class SkipAll : ModuleBase<EventContext>
                     AAtlEvtEventManager_TickImpl, *(nint*)(*(nint*)defaultObject + Tick_Offset)).Activate();
             }
         });
+        _ResumeRankA = new(
+            AAtlEvtEventManager_PauseActor_SetRankAResumeImpl, AsmHookBehaviour.ExecuteAfter);
     }
 
     public override void PostLoad()

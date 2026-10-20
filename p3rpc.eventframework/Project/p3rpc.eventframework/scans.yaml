@@ -14,3 +14,5 @@ UAtlEvtSubsystem_DoesLevelStreamingLevelExist:
   signatures: ["48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC 40 4C 89 C7", "48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC 40 49 8B F8 48 85 D2"]
 GetUGlobalWork:
   signatures: "48 89 5C 24 ?? 57 48 83 EC 20 48 8B 0D ?? ?? ?? ?? 33 DB"
+AAtlEvtEventManager_PauseActor_SetRankAResume:
+  signatures: "E8 ?? ?? ?? ?? 0F B6 8B ?? ?? ?? ?? 84 C0 74 ?? F6 C1 06 75 ??"
