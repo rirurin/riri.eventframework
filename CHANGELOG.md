@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+
+- Fix retry options not appearing on Game Over event when "Skip All Events" is disabled
+- Added a debug option to force the sequencer to unpause
+
 ## 1.3.0
 
 Fix issue where the sequencer resumes after closing the backlog when "Skip All Events" is enabled
