@@ -42,6 +42,20 @@ internal class SkipAll : ModuleBase<EventContext>
 
     private SHAssemblyFunction<AAtlEvtEventManager_PauseActor_SetRankAResume> _ResumeRankA;
 
+    private HashSet<string> IgnoreSkipSetting = 
+    [
+        "LS_Event_Extr_300_010_C" // Game over
+    ];
+
+    private unsafe bool CanSetEventSkipping(AAtlEvtEventManager_Repr* self)
+    {
+        if (self->EventSequencePlayer == null || self->EventSequencePlayer->Sequence == null) return false;
+        var sequence = Context.UnrealFactory.CreateUObject((nint)self->EventSequencePlayer->Sequence);
+        return self->EventRank != EEventManagerEventRank.EventRankA &&
+               !IgnoreSkipSetting.Contains(sequence.NamePrivate.ToString());
+
+    }
+
     private unsafe void AAtlEvtEventManager_TickImpl(AAtlEvtEventManager_Repr* self, float delta)
     {
         _evtEventManagerTick!.OriginalFunction(self, delta);
@@ -62,7 +76,15 @@ internal class SkipAll : ModuleBase<EventContext>
                 *pState = 4;   
             }
         }
-        if (self->EventRank == EEventManagerEventRank.EventRankA) return;
+
+        if (Context.Config.ForceUnpauseSequencer && self->EventSequencePlayer != null)
+        {
+            var seq = self->EventSequencePlayer->ToManaged(Context.UnrealFactory);
+            seq.Play();
+            Context.Config.ForceUnpauseSequencer = false;
+            Context.Config.Save!();
+        }
+        if (!CanSetEventSkipping(self)) return;
         // Make event skippable
         *(byte*)((nint)self + 0x2a8) = Context.Config.CanSkipAnyEvent.ToByte();
     }

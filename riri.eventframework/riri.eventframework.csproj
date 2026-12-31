@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="riri.modutils.ContextRyoTune" Version="2.2.0" />
-    <PackageReference Include="riri.yamlscans.ReloadedII" Version="1.3.0" />
+    <PackageReference Include="riri.yamlscans.ReloadedII" Version="1.3.1" />
     <PackageReference Include="UE.Toolkit.Interfaces" Version="1.10.4" />
     <PackageReference Include="UE.Toolkit.P3RTypes" Version="1.0.2" />
     <PackageReference Include="YamlDotNet" Version="18.0.0" />
